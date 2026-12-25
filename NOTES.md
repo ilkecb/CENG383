@@ -51,8 +51,6 @@ with a <script> tag placed before prim.js.
 ## Shared functions
 - MinHeap (input.js, B): new MinHeap(), push(key, v),
   pop() -> {key, v}, size, items() -> sorted copy
-- drawGraph(svg, graph, state, onVertexClick) (draw.js, İlke)
-  Vertices must also be selectable with the keyboard.
 
 ## Working rules for the AI
 - Do one small task at a time. Change only what we ask.
@@ -66,3 +64,41 @@ with a <script> tag placed before prim.js.
 - git pull before starting; commit small changes; push when done.
 - Add each prompt that changed the project to the shared log sheet
   (exact text, member name, chat link).
+
+## Other tasks
+- Report: Irmak  4, 5; Ilke 2, 6; both 1, 3, 7, 8
+- Demo video: Irmak test mode and stages 4-6;
+  Ilke stages 1-3 and editing
+- Learner testing: each of us tests with one person
+- tests/: Irmak, including tests for Ilke's code
+
+## Drawing
+- drawGraph(svg, graph, state, onVertexClick)
+  state is a step snapshot, or null for a plain graph.
+  The current vertex is state.vertex.
+- graph.positions is optional: [{x, y}], one per vertex.
+
+## Test mode
+- cli.js exports runCli(args, prim). prim.js calls it:
+  if (typeof require === "function" && require.main === module)
+    require("./cli.js").runCli(process.argv.slice(2), prim);
+
+## Loading input.js (in prim.js)
+  const input = typeof require === "function"
+    ? require("./input.js") : { parseGraph, MinHeap };
+
+## Stages
+- Each lesson file adds its stages in order:
+  window.STAGES = window.STAGES || [];
+  window.STAGES.push({ id, title, render(container, done) });
+- A stage calls done() when its check is passed.
+- index.html (Ilke) loads stages123.js before stages456.js and
+  shows the stages one by one.
+
+## Loading and exports
+- index.html loads scripts in this order: input.js, prim.js,
+  draw.js, stepper.js, learner.js, stages123.js, stages456.js.
+  The page starts the first stage after all of them are loaded.
+- input.js and prim.js end with a guarded export:
+  if (typeof module !== "undefined") module.exports = ...;
+  input.js exports { parseGraph, MinHeap }; prim.js exports { prim }.
