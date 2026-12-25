@@ -166,3 +166,97 @@ window.STAGES.push({
     show();
   }
 });
+
+// Stage 6: from idea to program (priority queue, stale entries, code).
+window.STAGES.push({
+  id: "stage6",
+  title: "From idea to program",
+  render(container, done) {
+    container.innerHTML = `
+      <style>
+        .stage6 .s6-answers button { display: block; font-size: 1rem;
+          padding: 0.4rem 1rem; margin-bottom: 0.4rem; text-align: left; }
+      </style>
+      <div class="stage6">
+        <h3>The priority queue</h3>
+        <p>The program must find the smallest key again and again. For this it
+           uses a <strong>priority queue</strong>. It holds pairs
+           (key, vertex) and always gives back the pair with the smallest key.
+           If two keys are equal, the smaller vertex number comes first.</p>
+
+        <h3>Stale entries</h3>
+        <p>Sometimes a vertex gets a smaller key. Our program does not change
+           the old pair in the queue. It adds a new pair. The old pair stays
+           there. We call it a <strong>stale</strong> entry.</p>
+        <p>The new pair is smaller, so it comes out first and the vertex joins
+           the tree. When the old pair comes out later, the program skips it.
+           (Another way is called <strong>decrease-key</strong>: change the
+           pair inside the queue. Our code does not do this.)</p>
+
+        <h3>The code</h3>
+        <p>Below are the same steps on the same graph as before, now with the
+           code of our <code>prim()</code> function at the bottom. The marked
+           lines run in the current step. Lines with <code>record</code> only
+           save the steps for this screen.</p>
+        <p class="s6-hint"></p>
+        <div class="s6-stepper"></div>
+
+        <h3>Check</h3>
+        <p>Vertex 4 first got key 7 (edge 2–4). Later it got key 2
+           (edge 3–4) and joined the tree. Now the old pair (7, 4) comes out of
+           the queue. What does the program do?</p>
+        <div class="s6-answers"></div>
+        <p class="s6-feedback" aria-live="polite"></p>
+      </div>`;
+
+    const find = selector => container.querySelector(selector);
+
+    // The campus graph, the same as in stage 5.
+    const graph = parseGraph(`7 11
+      0 1 4
+      0 2 3
+      1 2 5
+      1 3 6
+      2 4 7
+      3 4 2
+      3 5 9
+      4 5 8
+      4 6 10
+      5 6 1
+      1 4 11`);
+    graph.positions = [{ x: 80, y: 200 }, { x: 200, y: 80 }, { x: 200, y: 320 },
+      { x: 420, y: 80 }, { x: 300, y: 240 }, { x: 520, y: 220 }, { x: 430, y: 340 }];
+
+    // Tell the learner where the first stale entry is.
+    const firstStale = prim(graph, 0, true).steps.findIndex(s => s.type === "stale") + 1;
+    find(".s6-hint").textContent =
+      `Press Next until step ${firstStale} to see the first stale entry.`;
+    showStepper(find(".s6-stepper"), graph, 0);
+
+    const answers = [
+      { text: "It adds edge 2–4 to the tree.",
+        feedback: "Not correct. Vertex 4 is already in the tree. A second edge to it would make a cycle." },
+      { text: "It skips the pair and takes the next one.", correct: true,
+        feedback: "Correct! Vertex 4 is already in the tree, so this pair is stale." },
+      { text: "It changes the key of vertex 4 back to 7.",
+        feedback: "Not correct. A key only changes when a new weight is strictly smaller, and only for outside vertices." },
+      { text: "It stops, because the queue has an old pair.",
+        feedback: "Not correct. Old pairs are normal. The program goes on until the queue is empty." }
+    ];
+
+    let passed = false;
+    for (const answer of answers) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = answer.text;
+      button.addEventListener("click", () => {
+        find(".s6-feedback").textContent = answer.feedback;
+        if (answer.correct && !passed) {
+          passed = true; // call done() only once
+          done();
+        }
+      });
+      find(".s6-answers").appendChild(button);
+    }
+  }
+});
