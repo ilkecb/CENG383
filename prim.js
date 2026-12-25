@@ -4,7 +4,31 @@
 const input = typeof require === "function"
   ? require("./input.js") : { parseGraph, MinHeap };
 
-function prim(graph, start = 0) {
+// One step for the screen. Everything is copied, so later changes
+// in prim() do not change an old step.
+function snapshot(type, vertex, lines, tree, treeEdges, key, parent, pq) {
+  // Cheapest known edge to each vertex that is still outside the tree.
+  const inside = new Set(tree);
+  const candidates = [];
+  for (let v = 0; v < key.length; v++) {
+    if (!inside.has(v) && parent[v] !== -1) {
+      candidates.push({ u: parent[v], v, w: key[v] });
+    }
+  }
+  return {
+    type,
+    vertex,
+    tree: tree.slice(),
+    treeEdges: treeEdges.map(e => ({ u: e.u, v: e.v, w: e.w })),
+    candidates,
+    key: key.slice(),
+    parent: parent.slice(),
+    pq: pq.items(),
+    lines
+  };
+}
+
+function prim(graph, start = 0, record = false) {
   const n = graph.n;
 
   // adj[x] lists the neighbours of vertex x with the edge weights.
@@ -21,27 +45,38 @@ function prim(graph, start = 0) {
   const pq = new input.MinHeap();
   const treeEdges = [];
   let weight = 0;
+  const tree = []; // vertices in the order added (only used when recording)
+  const steps = [];
 
   // Grow one tree from `root` until no more vertices can be reached.
   function grow(root) {
-    key[root] = 0;
-    pq.push(0, root);
+    key[root] = 0; // @start
+    pq.push(0, root); // @start
+    if (record) steps.push(snapshot("start", root, ["start"], tree, treeEdges, key, parent, pq));
 
     while (pq.size > 0) {
-      const { v } = pq.pop();
-      if (inTree[v]) continue; // stale entry
-      inTree[v] = true;
+      const { v } = pq.pop(); // @pop
+      if (inTree[v]) { // @stale
+        if (record) steps.push(snapshot("stale", v, ["pop", "stale"], tree, treeEdges, key, parent, pq));
+        continue; // @stale
+      }
+      inTree[v] = true; // @add
 
-      if (parent[v] !== -1) {
-        treeEdges.push({ u: parent[v], v, w: key[v] });
-        weight += key[v];
+      if (parent[v] !== -1) { // @add
+        treeEdges.push({ u: parent[v], v, w: key[v] }); // @add
+        weight += key[v]; // @add
+      }
+      if (record) {
+        tree.push(v);
+        steps.push(snapshot("add", v, ["pop", "add"], tree, treeEdges, key, parent, pq));
       }
 
       for (const { to, w } of adj[v]) {
-        if (!inTree[to] && w < key[to]) {
-          key[to] = w;
-          parent[to] = v;
-          pq.push(w, to);
+        if (!inTree[to] && w < key[to]) { // @relax
+          key[to] = w; // @relax
+          parent[to] = v; // @relax
+          pq.push(w, to); // @relax
+          if (record) steps.push(snapshot("relax", to, ["relax"], tree, treeEdges, key, parent, pq));
         }
       }
     }
@@ -55,7 +90,8 @@ function prim(graph, start = 0) {
 
   const edgeCount = treeEdges.length;
   const connected = edgeCount === n - 1;
-  return { weight, edgeCount, connected, treeEdges };
+  if (record) steps.push(snapshot("done", null, ["done"], tree, treeEdges, key, parent, pq));
+  return { weight, edgeCount, connected, treeEdges, steps }; // @done
 }
 
 if (typeof module !== "undefined") module.exports = { prim };
