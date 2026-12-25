@@ -59,3 +59,7 @@ function prim(graph, start = 0) {
 }
 
 if (typeof module !== "undefined") module.exports = { prim };
+
+// Test mode: runs only for "node prim.js file", not in the browser.
+if (typeof require === "function" && require.main === module)
+  require("./cli.js").runCli(process.argv.slice(2), prim);
