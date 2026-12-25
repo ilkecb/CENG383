@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Prim's algorithm (temporary page)</title>
+  <style>
+    body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    svg { width: 100%; height: auto; border: 1px solid #777; }
+    button { font-size: 1rem; padding: 0.4rem 1rem; }
+  </style>
+</head>
+<body>
+  <h1>Learn Prim’s algorithm</h1>
+  <h2 id="title" aria-live="polite"></h2>
+  <svg id="graph"></svg>
+  <p>
+    <button type="button" id="back">Back</button>
+    <button type="button" id="next">Next</button>
+  </p>
+
+  <script src="input.js"></script>
+  <!-- Add when Irmak's file is ready: <script src="prim.js"></script> -->
+  <script src="draw.js"></script>
+  <script>
+    const stages = ["Graphs", "Weights and spanning trees", "The MST problem",
+                    "Prim’s idea", "Prim step by step", "From idea to program"];
+    // Campus graph from the lectures
+    const campus = parseGraph(`7 11
+      0 1 4
+      0 2 3
+      1 2 5
+      1 3 6
+      2 4 7
+      3 4 2
+      3 5 9
+      4 5 8
+      4 6 10
+      5 6 1
+      1 4 11`);
+    let current = 0;
+
+    function showStage() {
+      document.getElementById("title").textContent =
+        `Stage ${current + 1} of ${stages.length}: ${stages[current]}`;
+      document.getElementById("back").disabled = current === 0;
+      document.getElementById("next").disabled = current === stages.length - 1;
+    }
+
+    document.getElementById("back").addEventListener("click", () => { current--; showStage(); });
+    document.getElementById("next").addEventListener("click", () => { current++; showStage(); });
+
+    drawGraph(document.getElementById("graph"), campus, null);
+    showStage();
+  </script>
+</body>
+</html>
