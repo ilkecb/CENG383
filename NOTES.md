@@ -102,3 +102,9 @@ with a <script> tag placed before prim.js.
 - input.js and prim.js end with a guarded export:
   if (typeof module !== "undefined") module.exports = ...;
   input.js exports { parseGraph, MinHeap }; prim.js exports { prim }.
+  
+## Learner mode
+- showLearner(container, graph, start, done) (learner.js, Irmak)
+  Stage files call it; done() is called when the learner finishes.
+- Disconnected graph: a new tree starts at the lowest-numbered
+  remaining vertex, the same as prim().
