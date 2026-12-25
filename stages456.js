@@ -1,4 +1,5 @@
-// Teaching stages 4-6. Needs draw.js to be loaded first.
+// Teaching stages 4-6.
+// Needs input.js, prim.js, draw.js, stepper.js and learner.js to be loaded first.
 
 window.STAGES = window.STAGES || [];
 
@@ -95,5 +96,73 @@ window.STAGES.push({
       });
       find(".s4-answers").appendChild(button);
     }
+  }
+});
+
+// Stage 5: Prim step by step. First watch, then choose.
+window.STAGES.push({
+  id: "stage5",
+  title: "Prim step by step",
+  render(container, done) {
+    container.innerHTML = `
+      <div class="stage5">
+        <p>Now run Prim on a graph with 7 vertices, starting at vertex 0.</p>
+        <p>The <strong>key</strong> of an outside vertex is the weight of the
+           cheapest edge that joins it to the tree. ∞ means there is no such
+           edge yet. Prim always takes the vertex with the smallest key.</p>
+        <h3 class="s5-heading"></h3>
+        <p class="s5-help"></p>
+        <p><button type="button" class="s5-switch"></button></p>
+        <div class="s5-part"></div>
+        <p class="s5-result" aria-live="polite"></p>
+      </div>`;
+
+    const find = selector => container.querySelector(selector);
+
+    // The campus graph, placed so that no edges cross.
+    const graph = parseGraph(`7 11
+      0 1 4
+      0 2 3
+      1 2 5
+      1 3 6
+      2 4 7
+      3 4 2
+      3 5 9
+      4 5 8
+      4 6 10
+      5 6 1
+      1 4 11`);
+    graph.positions = [{ x: 80, y: 200 }, { x: 200, y: 80 }, { x: 200, y: 320 },
+      { x: 420, y: 80 }, { x: 300, y: 240 }, { x: 520, y: 220 }, { x: 430, y: 340 }];
+
+    let watching = true;
+    let passed = false;
+
+    function show() {
+      find(".s5-heading").textContent = watching ? "Part 1: watch" : "Part 2: you choose";
+      find(".s5-help").textContent = watching
+        ? "Press Next to see each step. When you understand the steps, try it yourself."
+        : "Choose every vertex yourself to finish this stage.";
+      find(".s5-switch").textContent = watching ? "Now I want to choose" : "Watch again";
+
+      if (watching) {
+        showStepper(find(".s5-part"), graph, 0);
+      } else {
+        showLearner(find(".s5-part"), graph, 0, () => {
+          find(".s5-result").textContent = "Well done! You ran Prim’s algorithm yourself.";
+          if (!passed) {
+            passed = true; // call done() only once
+            done();
+          }
+        });
+      }
+    }
+
+    find(".s5-switch").addEventListener("click", () => {
+      watching = !watching;
+      find(".s5-result").textContent = "";
+      show();
+    });
+    show();
   }
 });

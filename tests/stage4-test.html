@@ -1,12 +1,23 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
-<title>Stage 4 test</title>
+<title>Stages 4 and 5 test</title>
 <div id="box"></div>
-<p id="status">Check not passed yet.</p>
+<script src="../input.js"></script>
+<script src="../prim.js"></script>
 <script src="../draw.js"></script>
+<script src="../stepper.js"></script>
+<script src="../learner.js"></script>
 <script src="../stages456.js"></script>
 <script>
-  window.STAGES[0].render(document.getElementById("box"), () => {
-    document.getElementById("status").textContent = "done() was called.";
-  });
+  // Show every stage, one under the other.
+  for (const stage of window.STAGES) {
+    const title = document.createElement("h2");
+    title.textContent = stage.title;
+    const box = document.createElement("div");
+    const status = document.createElement("p");
+    status.id = stage.id + "-status";
+    status.textContent = "Check not passed yet.";
+    document.getElementById("box").append(title, box, status);
+    stage.render(box, () => { status.textContent = "done() was called."; });
+  }
 </script>
