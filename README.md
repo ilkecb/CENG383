@@ -6,6 +6,9 @@ An app that teaches minimum spanning trees and Prim's algorithm to beginners.
 ## Team
 - Irmak Kızılırmak and İlke Ceren Bilgiç
 
+## Requirements
+- Node.js, LTS version (only for test mode): https://nodejs.org
+
 ## How to run
 (to be added)
 
