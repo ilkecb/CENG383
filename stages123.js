@@ -385,3 +385,11 @@ function showStage3(box, onPass) {
     button.addEventListener("click", () => answer(1, output2, choice.correct, choice.message));
   }
 }
+
+// ---------- Add stages 1-3 to the list that index.html shows ----------
+window.STAGES = window.STAGES || [];
+window.STAGES.push(
+  { id: "stage1", title: "Graphs", render: showStage1 },
+  { id: "stage2", title: "Weights and spanning trees", render: showStage2 },
+  { id: "stage3", title: "The MST problem", render: showStage3 }
+);
