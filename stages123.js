@@ -223,5 +223,165 @@ function showStage2(box, onPass) {
 
 // ---------- Stage 3: The MST problem ----------
 function showStage3(box, onPass) {
-  box.textContent = "Stage 3 is not written yet.";
+  box.textContent = "";
+
+  addElement123(box, "p", "A graph usually has many spanning trees, and their total weights differ. " +
+    "The minimum spanning tree (MST) is a spanning tree with the smallest total weight. " +
+    "Finding one is called the MST problem.");
+  addElement123(box, "p", "Why not list every spanning tree and pick the cheapest? With 10 vertices, " +
+    "where every pair can be joined, there are already 100,000,000 different spanning trees.");
+
+  // Graph H from the lectures: 10 vertices, 18 edges.
+  const graph = {
+    n: 10,
+    edges: [[0, 1, 7], [0, 2, 4], [0, 3, 9], [1, 3, 3], [2, 3, 6], [1, 4, 12], [3, 4, 5],
+            [3, 5, 8], [2, 5, 13], [4, 6, 10], [5, 6, 2], [4, 7, 14], [6, 7, 11], [6, 8, 15],
+            [5, 8, 16], [7, 9, 1], [8, 9, 17], [6, 9, 18]]
+      .map(([u, v, w]) => ({ u, v, w })),
+    positions: [{ x: 40, y: 200 }, { x: 150, y: 60 }, { x: 150, y: 340 }, { x: 190, y: 190 },
+                { x: 310, y: 60 }, { x: 300, y: 320 }, { x: 390, y: 200 }, { x: 470, y: 60 },
+                { x: 470, y: 340 }, { x: 560, y: 200 }]
+  };
+
+  addElement123(box, "h3", "Check yourself");
+  addElement123(box, "p", "1. Find the cheapest spanning tree by hand. Press edges to choose them, then press " +
+    "“Check my tree”. If you try 3 different spanning trees, you may ask to see the answer.");
+
+  const passed = [false, false];
+  let finished = false;
+
+  // Show feedback for one question and see whether both are solved.
+  function answer(index, output, correct, message) {
+    output.textContent = (correct ? "✓ Correct. " : "✗ Not yet. ") + message;
+    if (correct) finishQuestion(index);
+  }
+
+  // Mark a question as done; pass the stage when both are done.
+  function finishQuestion(index) {
+    passed[index] = true;
+    if (!finished && passed.every(Boolean)) {
+      finished = true;
+      addElement123(box, "p", "You passed Stage 3. You can go on.").setAttribute("role", "status");
+      onPass();
+    }
+  }
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  box.appendChild(svg);
+  const row = addElement123(box, "p");
+  const summary = addElement123(box, "p");
+  const checkButton = addElement123(box, "button", "Check my tree");
+  checkButton.type = "button";
+  const showButton = addElement123(box, "button", "Show the cheapest tree");
+  showButton.type = "button";
+  showButton.disabled = true;
+  const output1 = addElement123(box, "p");
+  output1.setAttribute("aria-live", "polite");
+
+  const chosen = new Set();
+  const buttons = new Map(); // edge -> its button
+  const tried = new Set();   // different spanning trees checked so far
+  const total = () => [...chosen].reduce((sum, e) => sum + e.w, 0);
+
+  // Update the drawing, the buttons and the total.
+  function redraw() {
+    drawGraph(svg, graph, { treeEdges: [...chosen] });
+    for (let v = 0; v < graph.n; v++) {
+      svg.querySelector(`[data-vertex="${v}"]`).setAttribute("aria-label", `Vertex ${v}`);
+    }
+    for (const [edge, button] of buttons) {
+      const on = chosen.has(edge);
+      button.setAttribute("aria-pressed", String(on));
+      button.textContent = `${on ? "✓ " : ""}${edge.u}–${edge.v} (${edge.w})`;
+    }
+    summary.textContent = `Chosen: ${chosen.size} edges, total weight ${total()}.`;
+  }
+
+  for (const edge of graph.edges) {
+    const button = addElement123(row, "button");
+    button.type = "button";
+    buttons.set(edge, button);
+    button.addEventListener("click", () => {
+      if (chosen.has(edge)) chosen.delete(edge);
+      else chosen.add(edge);
+      output1.textContent = ""; // old feedback no longer applies
+      redraw();
+    });
+  }
+
+  // Returns why the chosen edges are not a spanning tree, or "" if they are one.
+  function problem() {
+    const label = [];
+    for (let v = 0; v < graph.n; v++) label.push(v);
+    for (const e of chosen) {
+      const keep = label[e.u];
+      const old = label[e.v];
+      if (keep === old) return "Your edges contain a cycle. Remove one edge of that loop.";
+      for (let v = 0; v < graph.n; v++) {
+        if (label[v] === old) label[v] = keep;
+      }
+    }
+    const apart = label.findIndex(name => name !== label[0]);
+    return apart === -1 ? "" : `There is no path from vertex 0 to vertex ${apart} yet.`;
+  }
+
+  // The cheapest tree always comes from our own Prim (prim.js).
+  function cheapest() {
+    if (typeof prim === "function") return prim(graph);
+    output1.textContent = "The answer cannot be computed: prim.js is not loaded.";
+    return null;
+  }
+
+  checkButton.addEventListener("click", () => {
+    const why = problem();
+    if (why) {
+      answer(0, output1, false, why);
+      return;
+    }
+    tried.add([...chosen].map(e => `${e.u}-${e.v}`).sort().join(" "));
+    showButton.disabled = tried.size < 3;
+
+    const best = cheapest();
+    if (!best) return;
+    if (total() === best.weight) {
+      answer(0, output1, true, `You found the minimum spanning tree. Its weight is ${best.weight}.`);
+    } else {
+      answer(0, output1, false, `This is a spanning tree of weight ${total()}, but a cheaper one exists. ` +
+        `Different spanning trees tried: ${tried.size}.`);
+    }
+  });
+
+  showButton.addEventListener("click", () => {
+    const best = cheapest();
+    if (!best) return;
+    // Select our own edge objects that match Prim's tree edges.
+    chosen.clear();
+    for (const t of best.treeEdges) {
+      chosen.add(graph.edges.find(e => (e.u === t.u && e.v === t.v) || (e.u === t.v && e.v === t.u)));
+    }
+    redraw();
+    finishQuestion(0);
+    output1.textContent = `The cheapest spanning tree is now drawn. Its weight is ${best.weight}. ` +
+      `Finding it by guessing is hard, so we need a rule.`;
+  });
+
+  redraw();
+
+  addElement123(box, "p", "2. You found a spanning tree by guessing. Can you be sure it is the minimum spanning tree?");
+  const row2 = addElement123(box, "p");
+  const output2 = addElement123(box, "p");
+  output2.setAttribute("aria-live", "polite");
+  const choices = [
+    { text: "Yes, if it has no cycle", correct: false,
+      message: "Every spanning tree has no cycle, including the expensive ones." },
+    { text: "Yes, if it has n − 1 edges", correct: false,
+      message: "Every spanning tree has n − 1 edges, so this says nothing about cost." },
+    { text: "No, another tree might be cheaper", correct: true,
+      message: "We need a rule that is proven to give the cheapest tree. That is the next stage." }
+  ];
+  for (const choice of choices) {
+    const button = addElement123(row2, "button", choice.text);
+    button.type = "button";
+    button.addEventListener("click", () => answer(1, output2, choice.correct, choice.message));
+  }
 }
