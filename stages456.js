@@ -25,7 +25,7 @@ window.STAGES.push({
           <li>Repeat until all vertices are in the tree.</li>
         </ol>
 
-        <h3>A wrong rule: “go to the nearest neighbor of the last vertex”</h3>
+        <h3>A wrong rule: “go to the nearest neighbor of the last vertex that is not in the tree yet”</h3>
         <p>This rule only looks at edges from the vertex you added last.
            Start at vertex 0. The blue, thick edges are the chosen ones.</p>
         <p><strong>Wrong rule:</strong> 0 to 1 (weight 1), then 1 to 2 (weight 4),
@@ -38,6 +38,14 @@ window.STAGES.push({
            takes edge 1–2 (weight 4). It forgets that edge 0–2 (weight 2) also
            leaves the tree and is cheaper. Prim looks at the <strong>whole
            tree</strong>, not only at the last vertex.</p>
+
+        <h3>Why does this work?</h3>
+        <p>Take the cheapest edge e that leaves the tree. Think of a cheapest
+           network that contains our tree so far, but does not use e. If we add
+           e to it, we get a cycle. This cycle has another edge f that also
+           leaves the tree. f costs at least as much as e. So we can remove f
+           and keep e. All vertices stay connected, and the network does not
+           get more expensive. So adding e is always a safe choice.</p>
 
         <h3>Check</h3>
         <p>The tree has vertices 0 and 1 (blue). Vertex 1 was added last.
@@ -110,6 +118,8 @@ window.STAGES.push({
         <p>The <strong>key</strong> of an outside vertex is the weight of the
            cheapest edge that joins it to the tree. ∞ means there is no such
            edge yet. Prim always takes the vertex with the smallest key.</p>
+        <p>A key is not the distance from the start. It is the weight of one
+           edge.</p>
         <h3 class="s5-heading"></h3>
         <p class="s5-help"></p>
         <p><button type="button" class="s5-switch"></button></p>
