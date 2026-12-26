@@ -3,54 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learn Prim's algorithm (temporary page)</title>
+  <title>Learn Prim’s algorithm</title>
   <style>
-    body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
-    svg { width: 100%; height: auto; border: 1px solid #777; }
-    button { font-size: 1rem; padding: 0.4rem 1rem; }
+    :root { color-scheme: light; }
+    body { font-family: system-ui, "Segoe UI", sans-serif; line-height: 1.5; color: #111;
+      background: #fff; max-width: 680px; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 1rem; }
+    svg { width: 100%; max-width: 600px; height: auto; border: 1px solid #777; }
+    button { font: inherit; padding: 0.3rem 1rem; margin: 0 0.4rem 0.4rem 0; cursor: pointer; }
+    /* A chosen button gets a thick border, not only a colour. */
+    button[aria-pressed="true"] { border: 3px solid #0072B2; font-weight: bold; }
+    button:disabled { cursor: not-allowed; opacity: 0.5; }
+    button:focus-visible { outline: 3px solid #000; outline-offset: 2px; }
+    #progress { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding-left: 1.2rem; }
+    #progress li[aria-current="step"] { font-weight: bold; text-decoration: underline; }
+    nav { border-top: 1px solid #777; margin-top: 2rem; padding-top: 1rem; }
   </style>
 </head>
 <body>
-  <h1>Learn Prim’s algorithm</h1>
-  <h2 id="title" aria-live="polite"></h2>
-  <svg id="graph"></svg>
-  <p>
-    <button type="button" id="back">Back</button>
-    <button type="button" id="next">Next</button>
-  </p>
+  <h1>Learn Prim's algorithm</h1>
+  <ol id="progress" aria-label="Stages"></ol>
 
+  <main>
+    <h2 id="title" tabindex="-1"></h2>
+    <div id="stage"></div>
+  </main>
+
+  <nav>
+    <button type="button" id="back">Previous stage</button>
+    <button type="button" id="next">Next stage</button>
+    <p id="status" role="status"></p>
+  </nav>
+
+  <!-- The order matters: each file uses the ones above it. -->
   <script src="input.js"></script>
-  <!-- Add when Irmak's file is ready: <script src="prim.js"></script> -->
+  <script src="prim.js"></script>
   <script src="draw.js"></script>
+  <script src="stepper.js"></script>
+  <script src="learner.js"></script>
+  <script src="stages123.js"></script>
+  <script src="stages456.js"></script>
   <script>
-    const stages = ["Graphs", "Weights and spanning trees", "The MST problem",
-                    "Prim’s idea", "Prim step by step", "From idea to program"];
-    // Campus graph from the lectures
-    const campus = parseGraph(`7 11
-      0 1 4
-      0 2 3
-      1 2 5
-      1 3 6
-      2 4 7
-      3 4 2
-      3 5 9
-      4 5 8
-      4 6 10
-      5 6 1
-      1 4 11`);
+    const passed = new Set(); // numbers of the stages whose check is passed
     let current = 0;
 
-    function showStage() {
-      document.getElementById("title").textContent =
-        `Stage ${current + 1} of ${stages.length}: ${stages[current]}`;
-      document.getElementById("back").disabled = current === 0;
-      document.getElementById("next").disabled = current === stages.length - 1;
+    const byId = id => document.getElementById(id);
+
+    // Update the list of stages, the two buttons and the message.
+    function updateNavigation() {
+      const last = window.STAGES.length - 1;
+      byId("progress").textContent = "";
+      window.STAGES.forEach((stage, i) => {
+        const item = document.createElement("li");
+        item.textContent = stage.title + (passed.has(i) ? " ✓" : "");
+        if (i === current) item.setAttribute("aria-current", "step");
+        byId("progress").appendChild(item);
+      });
+
+      byId("back").disabled = current === 0;
+      byId("next").disabled = current === last || !passed.has(current);
+      if (!passed.has(current)) {
+        byId("status").textContent = "Pass the check of this stage to finish it.";
+      } else if (current === last) {
+        byId("status").textContent = "Well done! You have finished the last stage.";
+      } else {
+        byId("status").textContent = "Check passed. You can go to the next stage.";
+      }
     }
 
-    document.getElementById("back").addEventListener("click", () => { current--; showStage(); });
-    document.getElementById("next").addEventListener("click", () => { current++; showStage(); });
+    // Draw the current stage into a new, empty box.
+    function showStage() {
+      const index = current;
+      const stage = window.STAGES[index];
+      byId("title").textContent = `Stage ${index + 1} of ${window.STAGES.length}: ${stage.title}`;
+      const box = document.createElement("div");
+      byId("stage").replaceChildren(box);
+      stage.render(box, () => { // the stage calls this when its check is passed
+        passed.add(index);
+        updateNavigation();
+      });
+      updateNavigation();
+    }
 
-    drawGraph(document.getElementById("graph"), campus, null);
+    // Move to another stage and put the keyboard focus at its title.
+    function go(change) {
+      current += change;
+      showStage();
+      window.scrollTo(0, 0);
+      byId("title").focus({ preventScroll: true });
+    }
+
+    byId("back").addEventListener("click", () => go(-1));
+    byId("next").addEventListener("click", () => go(1));
     showStage();
   </script>
 </body>
