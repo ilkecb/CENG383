@@ -17,11 +17,12 @@ window.STAGES.push({
         .stage4 button { font-size: 1rem; padding: 0.4rem 1rem; margin: 0 0.4rem 0.4rem 0; }
       </style>
       <div class="stage4">
-        <h3>Back to our shelters</h3>
-        <p>We still want to connect all shelters, using as few supplies as
-           possible in total, so the cure can reach everyone. Each shelter is
-           a vertex, each tunnel is an edge, and its supply cost is the
-           weight.</p>
+        <h3>The story</h3>
+        <p>There is a zombie outbreak. A healer in shelter 0 has the cure.
+           Tunnels must connect all shelters, so the cure can reach everyone.
+           Each shelter is a vertex, and each possible tunnel is an edge. The
+           weight is the supply cost of digging that tunnel. We want to use as
+           few supplies as possible in total.</p>
 
         <h3>Grow one tree</h3>
         <p>Prim’s algorithm grows one tree, a little at a time:</p>
@@ -35,7 +36,7 @@ window.STAGES.push({
 
         <h3>A wrong rule: “go to the nearest neighbor of the last vertex that is not in the tree yet”</h3>
         <p>This rule only looks at edges from the vertex you added last.
-           Start at vertex 0. The thick edges are the tunnels we dig.</p>
+           Start at vertex 0. The blue, thick edges are the tunnels we dig.</p>
         <p><strong>Wrong rule:</strong> Healer to Hospital (cost 1), then Hospital to
            Market (cost 4), then Market to School (cost 3). Total: 8 supplies.</p>
         <svg class="s4-wrong"></svg>
@@ -57,7 +58,7 @@ window.STAGES.push({
            get more expensive. So adding e is always a safe choice.</p>
 
         <h3>Check</h3>
-        <p>The tunnel from the Healer (0) to the Hospital (1) is ready (thick line).
+        <p>The tunnel from the Healer (0) to the Hospital (1) is ready (blue).
            The Hospital was added last. Which tunnel does Prim dig next?</p>
         <svg class="s4-check"></svg>
         <p class="s4-answers"></p>
@@ -125,13 +126,17 @@ window.STAGES.push({
   render(container, done) {
     container.innerHTML = `
       <div class="stage5">
-        <p>Now connect all 7 shelters. Run Prim on the tunnel map, starting at
-           the Healer (vertex 0). The numbers on the edges are supply costs.</p>
+        <p>Now connect all 7 shelters. Run Prim on the tunnel map. You start at
+           the Healer (vertex 0), or you can choose another start shelter
+           below. The numbers on the edges are supply costs.</p>
         <p>The <strong>key</strong> of an outside vertex is the weight of the
            cheapest edge that joins it to the tree. ∞ means there is no such
            edge yet. Prim always takes the vertex with the smallest key.</p>
         <p>A key is not the distance from the start. It is the weight of one
            edge.</p>
+        <p><label>Start shelter: <select class="s5-start"></select></label></p>
+        <p>A different start gives a different order, but the total cost stays
+           the same when the graph is connected.</p>
         <h3 class="s5-heading"></h3>
         <p class="s5-help"></p>
         <p><button type="button" class="s5-switch"></button></p>
@@ -159,10 +164,20 @@ window.STAGES.push({
 
     graph.labels = SHELTER_NAMES;
 
+    // One option for each shelter. The first one (0) is selected.
+    const startList = find(".s5-start");
+    SHELTER_NAMES.forEach((name, v) => {
+      const option = document.createElement("option");
+      option.value = v;
+      option.textContent = `${v} ${name}`;
+      startList.appendChild(option);
+    });
+
     let watching = true;
     let passed = false;
 
     function show() {
+      const start = Number(startList.value); // the value is text
       find(".s5-heading").textContent = watching ? "Part 1: watch" : "Part 2: you choose";
       find(".s5-help").textContent = watching
         ? "Press Next to see each step. When you understand the steps, try it yourself."
@@ -170,9 +185,9 @@ window.STAGES.push({
       find(".s5-switch").textContent = watching ? "Now I want to choose" : "Watch again";
 
       if (watching) {
-        showStepper(find(".s5-part"), graph, 0);
+        showStepper(find(".s5-part"), graph, start);
       } else {
-        showLearner(find(".s5-part"), graph, 0, () => {
+        showLearner(find(".s5-part"), graph, start, () => {
           find(".s5-result").textContent = "Well done! All shelters are connected, and the cure can reach everyone.";
           if (!passed) {
             passed = true; // call done() only once
@@ -181,6 +196,12 @@ window.STAGES.push({
         });
       }
     }
+
+    // A new start vertex restarts the current part.
+    startList.addEventListener("change", () => {
+      find(".s5-result").textContent = "";
+      show();
+    });
 
     find(".s5-switch").addEventListener("click", () => {
       watching = !watching;
