@@ -9,12 +9,17 @@
     label { margin-right: 1rem; }
     select, input { font: inherit; }
     input[type="number"] { width: 5em; }
+    .editor-svg { touch-action: none; }
+    .editor-svg .vertex[role="button"] { cursor: move; }
   </style>
 </head>
 <body>
   <h1>Zombie outbreak: graph editor</h1>
   <p>Build your own map, then run Prim’s algorithm on it. Your lesson stays open
      in the other tab.</p>
+  <p><strong>You can drag the vertices.</strong> If an edge runs through a vertex
+     that it does not join, move that vertex with the mouse. With the keyboard,
+     press Tab to reach it and use the arrow keys. The dots are an isometric grid.</p>
   <main id="editor"></main>
 
   <!-- The order matters: each file uses the ones above it. -->
