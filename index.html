@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Learn Prim's algorithm</title>
+  <title>Zombie outbreak: learn Prim's algorithm</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Learn Prim's algorithm</h1>
+  <h1>Zombie outbreak: learn Prim's algorithm</h1>
   <ol id="progress" aria-label="Stages"></ol>
 
   <main>
@@ -51,7 +51,7 @@
       if (!passed.has(current)) {
         byId("status").textContent = "Pass the check of this stage to finish it.";
       } else if (current === last) {
-        byId("status").textContent = "Well done! You have finished the last stage.";
+        byId("status").textContent = "Well done! You have finished the last stage. The survivors can plan their tunnels.";
       } else {
         byId("status").textContent = "Check passed. You can go to the next stage.";
       }

@@ -6,7 +6,8 @@
 // Icons for the named shelters; any other vertex gets a house.
 const VERTEX_ICONS = {
   Healer: "🌿", Hospital: "🏥", Market: "🛒", School: "🏫",
-  Depot: "📦", Tower: "📡", Garage: "🔧"
+  Depot: "📦", Tower: "📡", Garage: "🔧",
+  Farm: "🌽", Library: "📚", Station: "⛽"
 };
 
 function drawGraph(svg, graph, state, onVertexClick) {
@@ -33,23 +34,24 @@ function drawGraph(svg, graph, state, onVertexClick) {
 
   // Line style and thickness differ too, so colour is never the only clue.
   add(svg, "style", {}, `
-    .graph .back { fill: #fff; }
-    .graph line { stroke: #777; stroke-width: 2; }
-    .graph line.tree { stroke: #0072B2; stroke-width: 8; }
-    .graph line.candidate { stroke: #D55E00; stroke-width: 4; stroke-dasharray: 10 6; }
-    .graph text { font: 16px sans-serif; fill: #111; text-anchor: middle;
-      dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-width: 5px; }
-    .graph .vertex circle { fill: #fff; stroke: #111; stroke-width: 2; }
-    .graph .vertex text { stroke: none; font-weight: bold; }
-    .graph .vertex.in-tree circle { fill: #0072B2; stroke-width: 6; }
-    .graph .vertex.in-tree text { fill: #fff; }
-    .graph .vertex text.name { fill: #111; }
+    .graph .back { fill: #262b1a; }
+    .graph line { stroke: #8b9273; stroke-width: 2; }
+    .graph line.tree { stroke: #56B4E9; stroke-width: 8; }
+    .graph line.candidate { stroke: #E69F00; stroke-width: 4; stroke-dasharray: 10 6; }
+    .graph text { font: 16px sans-serif; fill: #f3f1d8; text-anchor: middle;
+      dominant-baseline: central; paint-order: stroke; stroke: #262b1a; stroke-width: 5px; }
+    .graph .vertex circle { fill: #e8e5c4; stroke: #a9b97c; stroke-width: 2; }
+    .graph .vertex text { stroke: none; fill: #16201a; font-weight: bold; }
+    .graph .vertex.in-tree circle { fill: #56B4E9; stroke: #f3f1d8; stroke-width: 6; }
+    .graph .vertex.in-tree text { fill: #0b1a22; }
+    .graph .vertex text.name { fill: #f3f1d8; stroke: #262b1a; }
+    .graph .vertex.in-tree text.name { fill: #f3f1d8; }
     .graph .vertex text.icon { font-size: 18px; }
     .graph .walker { font-size: 30px; stroke: none; pointer-events: none; }
     .graph .vertex[role="button"] { cursor: pointer; }
     .graph .vertex:focus { outline: none; }
     .graph .vertex circle.ring { fill: none; stroke: none; }
-    .graph .vertex:focus-visible circle.ring { stroke: #000; stroke-width: 3; stroke-dasharray: 4 3; }
+    .graph .vertex:focus-visible circle.ring { stroke: #fff27a; stroke-width: 3; stroke-dasharray: 4 3; }
   `);
   add(svg, "rect", { class: "back", width: 600, height: 400 });
 
@@ -112,13 +114,13 @@ function drawGraph(svg, graph, state, onVertexClick) {
     if (name) add(group, "text", { class: "name", x: p.x, y: p.y - 32 }, name);
 
     if (keyText && name) {
-      add(group, "text", { x: p.x, y: p.y + 40 }, keyText);
+      add(group, "text", { class: "name", x: p.x, y: p.y + 40 }, keyText);
     } else if (keyText) {
       // Put the key on the side that faces away from the centre.
       const dx = p.x - 300;
       const dy = p.y - 200;
       const length = Math.hypot(dx, dy) || 1;
-      add(group, "text", { x: p.x + (56 * dx) / length, y: p.y + (40 * dy) / length }, keyText);
+      add(group, "text", { x: p.x + (56 * dx) / length, y: p.y + (40 * dy) / length, class: "name" }, keyText);
     }
 
     if (onVertexClick) {

@@ -14,16 +14,16 @@ function addElement123(parent, tag, text) {
 function showStage1(box, onPass) {
   box.textContent = "";
 
-  addElement123(box, "p", "Think of a simple road map. It has cities, and roads between some of the cities.");
+  addElement123(box, "p", "A zombie outbreak has started. People hide in shelters, and tunnels join some of the shelters.");
   addElement123(box, "p", "A graph keeps only that: a set of points, and lines that join some pairs of points. " +
-    "A point is called a vertex (plural: vertices). A line is called an edge. Here, cities are vertices and roads are edges.");
-  addElement123(box, "p", "Two vertices joined by an edge are neighbours. A road works in both directions, so if A is a neighbour of B, then B is a neighbour of A.");
+    "A point is called a vertex (plural: vertices). A line is called an edge. Here, shelters are vertices and tunnels are edges.");
+  addElement123(box, "p", "Two vertices joined by an edge are neighbours. A tunnel works in both directions, so if A is a neighbour of B, then B is a neighbour of A.");
   addElement123(box, "p", "Only the connections matter. Where we draw a point, or how long a line looks, does not change the graph.");
 
-  // The toy road map from the lecture slides (not a real map).
-  const names = ["Istanbul", "Ankara", "Izmir", "Konya", "Samsun", "Antalya"];
+  // A small tunnel map: the same graph as the road map in the lecture slides.
   const map = {
     n: 6,
+    labels: ["Healer", "Hospital", "Market", "School", "Depot", "Tower"],
     edges: [{ u: 0, v: 1 }, { u: 0, v: 2 }, { u: 1, v: 3 },
             { u: 1, v: 4 }, { u: 2, v: 5 }, { u: 3, v: 5 }],
     positions: [{ x: 170, y: 110 }, { x: 340, y: 150 }, { x: 90, y: 250 },
@@ -46,30 +46,25 @@ function showStage1(box, onPass) {
   }
 
   // Question 1: click a neighbour on the map.
-  addElement123(box, "p", "1. Click a neighbour of Ankara. (Keyboard: press Tab to reach a city, then Enter.)");
+  addElement123(box, "p", "1. Click a neighbour of the Hospital. (Keyboard: press Tab to reach a shelter, then Enter.)");
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   box.appendChild(svg);
   const output1 = addElement123(box, "p");
   output1.setAttribute("aria-live", "polite");
 
   const replies = [
-    "Istanbul and Ankara are joined by one road, so they are neighbours.",
-    "That is Ankara itself. Pick a different city, joined to Ankara by one road.",
-    "No single road joins Izmir and Ankara. You must go through another city, so they are not neighbours.",
-    "Konya and Ankara are joined by one road, so they are neighbours.",
-    "Samsun and Ankara are joined by one road, so they are neighbours.",
-    "No single road joins Antalya and Ankara. You must go through another city, so they are not neighbours."
+    "The Healer and the Hospital are joined by one tunnel, so they are neighbours.",
+    "That is the Hospital itself. Pick a different shelter, joined to the Hospital by one tunnel.",
+    "No single tunnel joins the Market and the Hospital. You must go through another shelter, so they are not neighbours.",
+    "The School and the Hospital are joined by one tunnel, so they are neighbours.",
+    "The Depot and the Hospital are joined by one tunnel, so they are neighbours.",
+    "No single tunnel joins the Tower and the Hospital. You must go through another shelter, so they are not neighbours."
   ];
   drawGraph(svg, map, null, v => answer(0, output1, [0, 3, 4].includes(v), replies[v]));
 
-  // Write the city names next to the numbered circles.
+  // Screen readers hear the shelter name.
   map.positions.forEach((p, v) => {
-    const label = document.createElementNS("http://www.w3.org/2000/svg", "text");
-    label.setAttribute("x", p.x);
-    label.setAttribute("y", p.y - 32);
-    label.textContent = names[v];
-    svg.appendChild(label);
-    svg.querySelector(`[data-vertex="${v}"]`).setAttribute("aria-label", names[v]);
+    svg.querySelector(`[data-vertex="${v}"]`).setAttribute("aria-label", map.labels[v]);
   });
 
   // Questions 2 and 3: pick an answer button.
@@ -86,14 +81,14 @@ function showStage1(box, onPass) {
   }
 
   choiceQuestion(1, "2. How many edges does this graph have?", [
-    { text: "5", correct: false, message: "Count every line once, including the one between Konya and Antalya." },
+    { text: "5", correct: false, message: "Count every line once, including the one between the School and the Tower." },
     { text: "6", correct: true, message: "There are 6 lines, so 6 edges." },
-    { text: "12", correct: false, message: "Each road has two ends, but it is still only one edge." }
+    { text: "12", correct: false, message: "Each tunnel has two ends, but it is still only one edge." }
   ]);
 
-  choiceQuestion(2, "3. We move Samsun to the bottom of the picture and keep its road to Ankara. Is it still the same graph?", [
-    { text: "Yes", correct: true, message: "The cities and connections are unchanged. Only the drawing moved." },
-    { text: "No", correct: false, message: "Look at which pairs are joined. Did any road appear or disappear?" }
+  choiceQuestion(2, "3. We move the Depot to the bottom of the picture and keep its tunnel to the Hospital. Is it still the same graph?", [
+    { text: "Yes", correct: true, message: "The shelters and connections are unchanged. Only the drawing moved." },
+    { text: "No", correct: false, message: "Look at which pairs are joined. Did any tunnel appear or disappear?" }
   ]);
 }
 
@@ -101,8 +96,8 @@ function showStage1(box, onPass) {
 function showStage2(box, onPass) {
   box.textContent = "";
 
-  addElement123(box, "p", "A university wants to connect its 7 buildings with cables. A line shows where a cable can be laid. " +
-    "The number on it is the cost of that cable. This number is called the weight of the edge.");
+  addElement123(box, "p", "The survivors want to connect 7 shelters with tunnels, so that everyone can get supplies. A line shows where a tunnel can be dug. " +
+    "The number on it is the supply cost of digging that tunnel. This number is called the weight of the edge.");
   addElement123(box, "p", "A path is a route along edges that does not visit any vertex twice. " +
     "A graph is connected if there is a path between every two vertices. " +
     "A cycle is a loop: a route of three or more edges that returns to its start without repeating any other vertex.");
@@ -110,9 +105,10 @@ function showStage2(box, onPass) {
     "With n vertices, a spanning tree always has exactly n − 1 edges. " +
     "Its total weight is the sum of the weights of its edges.");
 
-  // The campus graph from the lectures.
+  // The campus graph from the lectures, told as a shelter map.
   const campus = {
     n: 7,
+    labels: ["Healer", "Hospital", "Market", "School", "Depot", "Tower", "Garage"],
     edges: [[0, 1, 4], [0, 2, 3], [1, 2, 5], [1, 3, 6], [2, 4, 7], [3, 4, 2],
             [3, 5, 9], [4, 5, 8], [4, 6, 10], [5, 6, 1], [1, 4, 11]]
       .map(([u, v, w]) => ({ u, v, w })),
@@ -121,8 +117,8 @@ function showStage2(box, onPass) {
   };
 
   addElement123(box, "h3", "Check yourself");
-  addElement123(box, "p", "1. Build a spanning tree. Press a cable to choose it, press it again to remove it. " +
-    "Then press “Check my cables”. Any spanning tree is accepted; it does not have to be the cheapest.");
+  addElement123(box, "p", "1. Build a spanning tree. Press a tunnel to choose it, press it again to remove it. " +
+    "Then press “Check my tunnels”. Any spanning tree is accepted; it does not have to be the cheapest.");
 
   const passed = [false, false];
   let finished = false;
@@ -142,7 +138,7 @@ function showStage2(box, onPass) {
   box.appendChild(svg);
   const row = addElement123(box, "p");
   const summary = addElement123(box, "p");
-  const checkButton = addElement123(box, "button", "Check my cables");
+  const checkButton = addElement123(box, "button", "Check my tunnels");
   checkButton.type = "button";
   const output1 = addElement123(box, "p");
   output1.setAttribute("aria-live", "polite");
@@ -154,9 +150,9 @@ function showStage2(box, onPass) {
   function redraw() {
     drawGraph(svg, campus, { treeEdges: [...chosen] });
     for (let v = 0; v < campus.n; v++) {
-      svg.querySelector(`[data-vertex="${v}"]`).setAttribute("aria-label", `Building ${v}`);
+      svg.querySelector(`[data-vertex="${v}"]`).setAttribute("aria-label", `Shelter ${v}, ${campus.labels[v]}`);
     }
-    summary.textContent = `Chosen: ${chosen.size} cables, total weight ${total()}.`;
+    summary.textContent = `Chosen: ${chosen.size} tunnels, total weight ${total()}.`;
   }
 
   for (const edge of campus.edges) {
@@ -184,8 +180,8 @@ function showStage2(box, onPass) {
       const keep = label[e.u];
       const old = label[e.v];
       if (keep === old) {
-        answer(0, output1, false, `Your cables contain a cycle. Buildings ${e.u} and ${e.v} are already connected ` +
-          `another way, so the loop wastes a cable. Remove one cable of that loop.`);
+        answer(0, output1, false, `Your tunnels contain a cycle. Shelters ${e.u} and ${e.v} are already connected ` +
+          `another way, so the loop wastes supplies. Remove one tunnel of that loop.`);
         return;
       }
       for (let v = 0; v < campus.n; v++) {
@@ -195,12 +191,12 @@ function showStage2(box, onPass) {
 
     const apart = label.findIndex(name => name !== label[0]);
     if (apart !== -1) {
-      answer(0, output1, false, `There is no path from building 0 to building ${apart}. ` +
-        `A spanning tree must connect all ${campus.n} buildings with ${campus.n - 1} cables.`);
+      answer(0, output1, false, `There is no path from shelter 0 to shelter ${apart}. ` +
+        `A spanning tree must connect all ${campus.n} shelters with ${campus.n - 1} tunnels.`);
       return;
     }
-    answer(0, output1, true, `All ${campus.n} buildings are connected, there is no cycle, ` +
-      `and you used ${chosen.size} cables. Total weight: ${total()}.`);
+    answer(0, output1, true, `All ${campus.n} shelters are connected, there is no cycle, ` +
+      `and you used ${chosen.size} tunnels. Total weight: ${total()}.`);
   });
 
   redraw();
@@ -225,7 +221,7 @@ function showStage2(box, onPass) {
 function showStage3(box, onPass) {
   box.textContent = "";
 
-  addElement123(box, "p", "A graph usually has many spanning trees, and their total weights differ. " +
+  addElement123(box, "p", "The survivors have few supplies, so they want the cheapest tunnel network. A graph usually has many spanning trees, and their total weights differ. " +
     "The minimum spanning tree (MST) is a spanning tree with the smallest total weight. " +
     "Finding one is called the MST problem.");
   addElement123(box, "p", "Why not list every spanning tree and pick the cheapest? With 10 vertices, " +
@@ -234,6 +230,8 @@ function showStage3(box, onPass) {
   // Graph H from the lectures: 10 vertices, 18 edges.
   const graph = {
     n: 10,
+    labels: ["Healer", "Hospital", "Market", "School", "Depot", "Tower", "Garage",
+      "Farm", "Library", "Station"],
     edges: [[0, 1, 7], [0, 2, 4], [0, 3, 9], [1, 3, 3], [2, 3, 6], [1, 4, 12], [3, 4, 5],
             [3, 5, 8], [2, 5, 13], [4, 6, 10], [5, 6, 2], [4, 7, 14], [6, 7, 11], [6, 8, 15],
             [5, 8, 16], [7, 9, 1], [8, 9, 17], [6, 9, 18]]
@@ -244,7 +242,7 @@ function showStage3(box, onPass) {
   };
 
   addElement123(box, "h3", "Check yourself");
-  addElement123(box, "p", "1. Find the cheapest spanning tree by hand. Press edges to choose them, then press " +
+  addElement123(box, "p", "1. Find the cheapest spanning tree by hand. Press tunnels (edges) to choose them, then press " +
     "“Check my tree”. If you try 3 different spanning trees, you may ask to see the answer.");
 
   const passed = [false, false];
@@ -287,7 +285,7 @@ function showStage3(box, onPass) {
   function redraw() {
     drawGraph(svg, graph, { treeEdges: [...chosen] });
     for (let v = 0; v < graph.n; v++) {
-      svg.querySelector(`[data-vertex="${v}"]`).setAttribute("aria-label", `Vertex ${v}`);
+      svg.querySelector(`[data-vertex="${v}"]`).setAttribute("aria-label", `Vertex ${v}, ${graph.labels[v]}`);
     }
     for (const [edge, button] of buttons) {
       const on = chosen.has(edge);

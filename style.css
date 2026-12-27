@@ -1,4 +1,4 @@
-/* Shared look of the app. Blue and orange are the graph colours and stay
+/* Shared look of the app. Blue and orange are the graph colours (draw.js) and stay
    different for colour-blind users. A state is never shown by colour alone.
    Zombie theme: a muddy green ground with a light "field notes" sheet on it,
    so text keeps a strong contrast. */
@@ -10,7 +10,7 @@
   --tint: #e3e7d2;   /* quiet background for buttons and messages */
   --line: #5f6b55;
   --mud: #1e2b17;
-  --blue: #0072b2;   /* the same blue as tree edges */
+  --blue: #0072b2;   /* darker form of the tree-edge blue */
 }
 
 /* The mud: soft brown and green patches, CSS only (no image files). */
@@ -57,34 +57,39 @@ h3 { font-size: 1.15rem; margin-top: 2rem; }
 
 nav { border-top: 1px solid var(--line); margin-top: 2rem; padding-top: 1rem; }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons: supply-crate green, hazard yellow when chosen ---------- */
 button {
   font: inherit;
-  color: var(--ink);
-  background: var(--tint);
-  border: 2px solid var(--line);
-  border-radius: 4px;
+  font-weight: 600;
+  color: #f3f4e8;
+  background: #34461f;
+  border: 2px solid #16201a;
+  border-radius: 3px;
+  box-shadow: 0 3px 0 #16201a;
   min-height: 2.6rem;   /* easy to hit */
   padding: 0.3rem 1rem;
-  margin: 0 0.4rem 0.4rem 0;
+  margin: 0 0.4rem 0.6rem 0;
   cursor: pointer;
 }
-button:hover { border-color: var(--ink); }
+button:hover { background: #46602a; }
 
-/* Chosen: a double-thick border and bold text. */
+/* Chosen: yellow, pushed in, double border and bold (not colour alone). */
 button[aria-pressed="true"] {
-  border-color: var(--blue);
-  box-shadow: inset 0 0 0 2px var(--blue);
-  font-weight: bold;
+  color: #16201a;
+  background: #f2c14e;
+  border: 4px double #16201a;
+  box-shadow: none;
+  font-weight: 800;
 }
 
-/* Not usable now: dashed border, not only faded. */
+/* Not usable now: dashed border and no shadow, not only a new colour. */
 button:disabled,
 button[aria-disabled="true"] {
-  border-style: dashed;
-  border-color: var(--line);
+  color: #3f4a37;
+  background: var(--tint);
+  border: 2px dashed var(--line);
+  box-shadow: none;
   cursor: not-allowed;
-  opacity: 0.55;
 }
 
 /* ---------- Keyboard focus ---------- */
