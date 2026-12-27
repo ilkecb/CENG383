@@ -166,28 +166,164 @@ function drawGraph(svg, graph, state, onVertexClick) {
 
 // ---------- Graph Editor ----------
 // The learner builds a graph and then runs Prim's algorithm on it.
+// Needs input.js, prim.js, stepper.js and learner.js (see editor.html).
 // Use: showGraphEditor(container)
 
 function showGraphEditor(container) {
+  const MAX = 10; // more vertices would make the drawing hard to read
+
   container.innerHTML = `
     <div class="editor">
-      <h3>Graph editor</h3>
+      <p>Click an empty place in the picture to add a vertex, or use the button.</p>
+      <svg class="editor-svg"></svg>
+      <p>
+        <button type="button" class="add-vertex">Add vertex</button>
+        <button type="button" class="remove-vertex">Remove last vertex</button>
+        <button type="button" class="clear">Clear graph</button>
+      </p>
+      <h2>Edges</h2>
+      <p>Choose two vertices and a weight. Saving an existing edge changes its weight.</p>
+      <p>
+        <label>From <select class="from"></select></label>
+        <label>To <select class="to"></select></label>
+        <label>Weight <input type="number" class="weight" step="1" value="1"></label>
+      </p>
+      <p>
+        <button type="button" class="save-edge">Save edge</button>
+        <button type="button" class="remove-edge">Remove edge</button>
+      </p>
       <p class="editor-message" aria-live="polite"></p>
-      <svg></svg>
+      <p class="edge-list"></p>
+      <h2>Run Prim</h2>
+      <p>
+        <label>Start vertex <select class="start"></select></label>
+      </p>
+      <p>
+        <button type="button" class="watch">Watch the steps</button>
+        <button type="button" class="choose">Choose the vertices myself</button>
+      </p>
+      <div class="run"></div>
     </div>`;
 
   const find = selector => container.querySelector(selector);
-  const svg = find("svg");
+  const svg = find(".editor-svg");
+  const from = find(".from");
+  const to = find(".to");
+  const start = find(".start");
 
   // Same format as parseGraph(), so prim() can use it directly.
   // positions[v] is where vertex v is drawn (600 x 400 area).
   const graph = { n: 0, edges: [], positions: [] };
 
+  const say = text => { find(".editor-message").textContent = text; };
+
+  // Put the numbers 0..n-1 in a menu and keep the old choice if possible.
+  function fill(select, fallback) {
+    const old = select.value;
+    select.innerHTML = "";
+    for (let v = 0; v < graph.n; v++) select.add(new Option(v, v));
+    select.value = old !== "" && Number(old) < graph.n ? old : String(fallback);
+  }
+
   // Show the current graph. Call this after every change.
   function draw() {
     drawGraph(svg, graph, null);
+    fill(from, 0);
+    fill(to, Math.min(1, graph.n - 1));
+    fill(start, 0);
+    find(".edge-list").textContent = `${graph.n} vertices. Edges: ` +
+      (graph.edges.map(e => `${e.u}–${e.v} (weight ${e.w})`).join(", ") || "none") + ".";
+    find(".run").innerHTML = ""; // an old run belongs to the old graph
   }
 
-  find(".editor-message").textContent = "Your graph is empty.";
+  const isFree = p => graph.positions.every(q => Math.hypot(p.x - q.x, p.y - q.y) >= 80);
+
+  function addVertex(position) {
+    if (graph.n >= MAX) return say(`You can use at most ${MAX} vertices.`);
+    graph.positions.push(position);
+    graph.n++;
+    draw();
+    say(`Added vertex ${graph.n - 1}.`);
+  }
+
+  // Click on the picture: translate screen pixels to the 600 x 400 area.
+  svg.addEventListener("click", event => {
+    const point = new DOMPoint(event.clientX, event.clientY)
+      .matrixTransform(svg.getScreenCTM().inverse());
+    const p = {
+      x: Math.min(540, Math.max(60, point.x)),
+      y: Math.min(340, Math.max(60, point.y))
+    };
+    if (isFree(p)) addVertex(p);
+    else say("Too close to another vertex. Click farther away.");
+  });
+
+  // The button (for keyboard users) takes the first free spot of a grid.
+  find(".add-vertex").addEventListener("click", () => {
+    const spots = [];
+    for (const y of [80, 320, 200]) {
+      for (const x of [80, 300, 520, 190, 410]) spots.push({ x, y });
+    }
+    const spot = spots.find(isFree);
+    if (spot || graph.n >= MAX) addVertex(spot);
+    else say("No free place left. Click a gap in the picture.");
+  });
+
+  find(".remove-vertex").addEventListener("click", () => {
+    if (graph.n === 0) return say("There is no vertex to remove.");
+    graph.n--;
+    graph.positions.pop();
+    graph.edges = graph.edges.filter(e => e.u < graph.n && e.v < graph.n);
+    draw();
+    say(`Removed vertex ${graph.n} and its edges.`);
+  });
+
+  find(".clear").addEventListener("click", () => {
+    graph.n = 0;
+    graph.edges = [];
+    graph.positions = [];
+    draw();
+    say("The graph is empty.");
+  });
+
+  // Position of the edge between the two chosen vertices, or -1.
+  function chosenEdge() {
+    const u = Number(from.value);
+    const v = Number(to.value);
+    return graph.edges.findIndex(e => (e.u === u && e.v === v) || (e.u === v && e.v === u));
+  }
+
+  find(".save-edge").addEventListener("click", () => {
+    if (graph.n < 2) return say("Add at least two vertices first.");
+    if (from.value === to.value) return say("An edge must join two different vertices.");
+    const text = find(".weight").value;
+    const w = Number(text);
+    if (text === "" || !Number.isInteger(w)) return say("The weight must be a whole number.");
+    const edge = { u: Number(from.value), v: Number(to.value), w };
+    const i = chosenEdge();
+    if (i === -1) graph.edges.push(edge);
+    else graph.edges[i] = edge;
+    draw();
+    say(`${i === -1 ? "Added" : "Changed"} edge ${edge.u}–${edge.v}, weight ${w}.`);
+  });
+
+  find(".remove-edge").addEventListener("click", () => {
+    const i = chosenEdge();
+    if (i === -1) return say("There is no edge between these two vertices.");
+    graph.edges.splice(i, 1);
+    draw();
+    say("Edge removed.");
+  });
+
+  // Run one of the two Prim screens on the learner's graph.
+  function run(screen) {
+    if (graph.n === 0) return say("Add a vertex first.");
+    screen(find(".run"), graph, Number(start.value));
+    say("Prim is ready below. If you change the graph, start it again.");
+  }
+  find(".watch").addEventListener("click", () => run(showStepper));
+  find(".choose").addEventListener("click", () => run(showLearner));
+
   draw();
+  say("Your graph is empty.");
 }
