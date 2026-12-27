@@ -163,3 +163,31 @@ function drawGraph(svg, graph, state, onVertexClick) {
     walk.onfinish = () => healer.remove();
   }
 }
+
+// ---------- Graph Editor ----------
+// The learner builds a graph and then runs Prim's algorithm on it.
+// Use: showGraphEditor(container)
+
+function showGraphEditor(container) {
+  container.innerHTML = `
+    <div class="editor">
+      <h3>Graph editor</h3>
+      <p class="editor-message" aria-live="polite"></p>
+      <svg></svg>
+    </div>`;
+
+  const find = selector => container.querySelector(selector);
+  const svg = find("svg");
+
+  // Same format as parseGraph(), so prim() can use it directly.
+  // positions[v] is where vertex v is drawn (600 x 400 area).
+  const graph = { n: 0, edges: [], positions: [] };
+
+  // Show the current graph. Call this after every change.
+  function draw() {
+    drawGraph(svg, graph, null);
+  }
+
+  find(".editor-message").textContent = "Your graph is empty.";
+  draw();
+}
