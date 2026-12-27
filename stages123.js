@@ -60,7 +60,13 @@ function showStage1(box, onPass) {
     "The Depot and the Hospital are joined by one tunnel, so they are neighbours.",
     "No single tunnel joins the Tower and the Hospital. You must go through another shelter, so they are not neighbours."
   ];
-  drawGraph(svg, map, null, v => answer(0, output1, [0, 3, 4].includes(v), replies[v]));
+  drawGraph(svg, map, null, v => {
+    // Mark only the chosen shelter (the colour is in style.css).
+    for (const vertex of svg.querySelectorAll("[data-vertex]")) {
+      vertex.setAttribute("aria-pressed", String(vertex.getAttribute("data-vertex") === String(v)));
+    }
+    answer(0, output1, [0, 3, 4].includes(v), replies[v]);
+  });
 
   // Screen readers hear the shelter name.
   map.positions.forEach((p, v) => {
@@ -71,6 +77,7 @@ function showStage1(box, onPass) {
   function choiceQuestion(index, question, choices) {
     addElement123(box, "p", question);
     const row = addElement123(box, "p");
+    row.className = "choices"; // quiz answers
     const output = addElement123(box, "p");
     output.setAttribute("aria-live", "polite");
     for (const choice of choices) {
@@ -203,6 +210,7 @@ function showStage2(box, onPass) {
 
   addElement123(box, "p", "2. A graph is connected and has 10 vertices. How many edges does each of its spanning trees have?");
   const row2 = addElement123(box, "p");
+  row2.className = "choices"; // quiz answers
   const output2 = addElement123(box, "p");
   output2.setAttribute("aria-live", "polite");
   const choices = [
@@ -367,6 +375,7 @@ function showStage3(box, onPass) {
 
   addElement123(box, "p", "2. You found a spanning tree by guessing. Can you be sure it is the minimum spanning tree?");
   const row2 = addElement123(box, "p");
+  row2.className = "choices"; // quiz answers
   const output2 = addElement123(box, "p");
   output2.setAttribute("aria-live", "polite");
   const choices = [

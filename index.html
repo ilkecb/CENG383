@@ -79,6 +79,15 @@
       byId("title").focus({ preventScroll: true });
     }
 
+    // Quiz answers: keep the chosen button coloured (see style.css).
+    byId("stage").addEventListener("click", event => {
+      const chosen = event.target.closest(".choices button, .s4-answers button, .s6-answers button");
+      if (!chosen) return;
+      for (const button of chosen.parentElement.querySelectorAll("button")) {
+        button.setAttribute("aria-pressed", String(button === chosen));
+      }
+    });
+
     byId("back").addEventListener("click", () => go(-1));
     byId("next").addEventListener("click", () => go(1));
     showStage();

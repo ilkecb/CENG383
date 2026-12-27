@@ -35,14 +35,14 @@ function drawGraph(svg, graph, state, onVertexClick) {
   // Line style and thickness differ too, so colour is never the only clue.
   add(svg, "style", {}, `
     .graph .back { fill: #262b1a; }
-    .graph line { stroke: #8b9273; stroke-width: 2; }
-    .graph line.tree { stroke: #56B4E9; stroke-width: 8; }
-    .graph line.candidate { stroke: #E69F00; stroke-width: 4; stroke-dasharray: 10 6; }
+    .graph line { stroke: #9C8660; stroke-width: 2; }
+    .graph line.tree { stroke: #B8E62E; stroke-width: 8; }
+    .graph line.candidate { stroke: #C77DFF; stroke-width: 4; stroke-dasharray: 10 6; }
     .graph text { font: 16px sans-serif; fill: #f3f1d8; text-anchor: middle;
       dominant-baseline: central; paint-order: stroke; stroke: #262b1a; stroke-width: 5px; }
     .graph .vertex circle { fill: #e8e5c4; stroke: #a9b97c; stroke-width: 2; }
     .graph .vertex text { stroke: none; fill: #16201a; font-weight: bold; }
-    .graph .vertex.in-tree circle { fill: #56B4E9; stroke: #f3f1d8; stroke-width: 6; }
+    .graph .vertex.in-tree circle { fill: #B8E62E; stroke: #f3f1d8; stroke-width: 6; }
     .graph .vertex.in-tree text { fill: #0b1a22; }
     .graph .vertex text.name { fill: #f3f1d8; stroke: #262b1a; }
     .graph .vertex.in-tree text.name { fill: #f3f1d8; }
