@@ -225,9 +225,33 @@ function showGraphEditor(container) {
     select.value = old !== "" && Number(old) < graph.n ? old : String(fallback);
   }
 
-  // Show the current graph. Call this after every change.
+  // Isometric grid: rows of dots, every second row shifted by half a step,
+  // so neighbouring dots form triangles with equal sides.
+  const dots = [];
+  for (let row = -4; row <= 4; row++) {
+    const y = Math.round(200 + row * 20 * Math.sqrt(3));
+    for (let x = row % 2 ? 80 : 60; x <= 540; x += 40) {
+      if (y >= 60 && y <= 340) dots.push({ x, y });
+    }
+  }
+
+  // Draw the graph, with the grid dots behind the edges.
+  function redraw() {
+    drawGraph(svg, graph, null, () => {}); // the callback makes vertices focusable
+    const background = svg.querySelector("rect");
+    for (const { x, y } of dots) {
+      const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      dot.setAttribute("cx", x);
+      dot.setAttribute("cy", y);
+      dot.setAttribute("r", 2);
+      dot.setAttribute("fill", "#8a875f");
+      background.after(dot);
+    }
+  }
+
+  // Show the current graph. Call this after every change to vertices or edges.
   function draw() {
-    drawGraph(svg, graph, null);
+    redraw();
     fill(from, 0);
     fill(to, Math.min(1, graph.n - 1));
     fill(start, 0);
@@ -236,7 +260,7 @@ function showGraphEditor(container) {
     find(".run").innerHTML = ""; // an old run belongs to the old graph
   }
 
-  const isFree = p => graph.positions.every(q => Math.hypot(p.x - q.x, p.y - q.y) >= 80);
+  const isFree = p => graph.positions.every(q => Math.hypot(p.x - q.x, p.y - q.y) >= 60);
 
   function addVertex(position) {
     if (graph.n >= MAX) return say(`You can use at most ${MAX} vertices.`);
@@ -246,27 +270,71 @@ function showGraphEditor(container) {
     say(`Added vertex ${graph.n - 1}.`);
   }
 
-  // Click on the picture: translate screen pixels to the 600 x 400 area.
-  svg.addEventListener("click", event => {
+  // Translate screen pixels to the 600 x 400 area, staying inside the grid.
+  function pointer(event) {
     const point = new DOMPoint(event.clientX, event.clientY)
       .matrixTransform(svg.getScreenCTM().inverse());
-    const p = {
+    return {
       x: Math.min(540, Math.max(60, point.x)),
       y: Math.min(340, Math.max(60, point.y))
     };
-    if (isFree(p)) addVertex(p);
+  }
+
+  function moveVertex(v, position) {
+    graph.positions[v] = position;
+    redraw();
+  }
+
+  let dragged = null; // number of the vertex being dragged
+
+  // Press on a vertex: start dragging. Press elsewhere: add a vertex.
+  svg.addEventListener("pointerdown", event => {
+    if (event.button !== 0) return; // left mouse button, pen or finger
+    event.preventDefault(); // do not select text while dragging
+    const vertex = event.target.closest("[data-vertex]");
+    if (vertex) {
+      dragged = Number(vertex.getAttribute("data-vertex"));
+      svg.setPointerCapture(event.pointerId); // keep getting moves
+      return;
+    }
+    // Snap the new vertex to the nearest grid dot.
+    const p = pointer(event);
+    const distance = q => Math.hypot(p.x - q.x, p.y - q.y);
+    const spot = dots.reduce((best, q) => (distance(q) < distance(best) ? q : best));
+    if (isFree(spot)) addVertex(spot);
     else say("Too close to another vertex. Click farther away.");
   });
 
-  // The button (for keyboard users) takes the first free spot of a grid.
+  svg.addEventListener("pointermove", event => {
+    if (dragged !== null) moveVertex(dragged, pointer(event));
+  });
+  const stopDrag = () => { dragged = null; };
+  svg.addEventListener("pointerup", stopDrag);
+  svg.addEventListener("pointercancel", stopDrag);
+
+  // Keyboard: Tab to a vertex, then move it with the arrow keys.
+  svg.addEventListener("keydown", event => {
+    const vertex = event.target.closest("[data-vertex]");
+    const step = { ArrowLeft: [-20, 0], ArrowRight: [20, 0],
+                   ArrowUp: [0, -20], ArrowDown: [0, 20] }[event.key];
+    if (!vertex || !step) return;
+    event.preventDefault(); // the page must not scroll
+    const v = Number(vertex.getAttribute("data-vertex"));
+    const p = graph.positions[v];
+    moveVertex(v, {
+      x: Math.min(540, Math.max(60, p.x + step[0])),
+      y: Math.min(340, Math.max(60, p.y + step[1]))
+    });
+  });
+
+  // The button takes the first free default spot. All are grid dots, and
+  // the first nine are chosen so that no edge between them hides a vertex.
   find(".add-vertex").addEventListener("click", () => {
-    const spots = [];
-    for (const y of [80, 320, 200]) {
-      for (const x of [80, 300, 520, 190, 410]) spots.push({ x, y });
-    }
-    const spot = spots.find(isFree);
+    const spots = [[120, 235], [300, 61], [520, 235], [160, 304], [420, 61],
+      [440, 304], [180, 131], [540, 131], [260, 339], [340, 339]];
+    const spot = spots.map(([x, y]) => ({ x, y })).find(isFree);
     if (spot || graph.n >= MAX) addVertex(spot);
-    else say("No free place left. Click a gap in the picture.");
+    else say("No free place left. Drag a vertex or click a gap.");
   });
 
   find(".remove-vertex").addEventListener("click", () => {
