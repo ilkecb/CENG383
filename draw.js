@@ -37,6 +37,7 @@ function drawGraph(svg, graph, state, onVertexClick) {
     .graph .vertex text { stroke: none; font-weight: bold; }
     .graph .vertex.in-tree circle { fill: #0072B2; }
     .graph .vertex.in-tree text { fill: #fff; }
+    .graph .vertex text.name { fill: #111; }
     .graph .vertex[role="button"] { cursor: pointer; }
     .graph .vertex:focus { outline: none; }
     .graph .vertex:focus-visible circle { stroke: #000; stroke-width: 6; stroke-dasharray: 4 3; }
@@ -73,7 +74,8 @@ function drawGraph(svg, graph, state, onVertexClick) {
   for (let v = 0; v < graph.n; v++) {
     const p = points[v];
     const inside = inTree.has(v);
-    let description = `Vertex ${v}`;
+    const name = graph.labels && graph.labels[v];
+    let description = name ? `Vertex ${v}, ${name}` : `Vertex ${v}`;
     let keyText = null;
 
     if (state) {
@@ -94,7 +96,11 @@ function drawGraph(svg, graph, state, onVertexClick) {
     add(group, "circle", { cx: p.x, cy: p.y, r: 20 });
     add(group, "text", { x: p.x, y: p.y }, v);
 
-    if (keyText) {
+    if (name) add(group, "text", { class: "name", x: p.x, y: p.y - 32 }, name);
+
+    if (keyText && name) {
+      add(group, "text", { x: p.x, y: p.y + 34 }, keyText);
+    } else if (keyText) {
       // Put the key on the side that faces away from the centre.
       const dx = p.x - 300;
       const dy = p.y - 200;
