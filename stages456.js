@@ -17,12 +17,10 @@ window.STAGES.push({
         .stage4 button { font-size: 1rem; padding: 0.4rem 1rem; margin: 0 0.4rem 0.4rem 0; }
       </style>
       <div class="stage4">
-        <h3>The story</h3>
-        <p>There is a zombie outbreak. A healer in shelter 0 has the cure.
-           Tunnels must connect all shelters, so the cure can reach everyone.
-           Each shelter is a vertex, and each possible tunnel is an edge. The
-           weight is the supply cost of digging that tunnel. We want to use as
-           few supplies as possible in total.</p>
+        <h3>Back to our shelters</h3>
+        <p>We still want to connect all shelters, using as few supplies as
+           possible in total, so the cure can reach everyone. Each shelter is a
+           vertex, each tunnel is an edge, and its supply cost is the weight.</p>
 
         <h3>Grow one tree</h3>
         <p>Prim’s algorithm grows one tree, a little at a time:</p>
@@ -36,7 +34,7 @@ window.STAGES.push({
 
         <h3>A wrong rule: “go to the nearest neighbor of the last vertex that is not in the tree yet”</h3>
         <p>This rule only looks at edges from the vertex you added last.
-           Start at vertex 0. The blue, thick edges are the tunnels we dig.</p>
+           Start at vertex 0. The thick edges are the tunnels we dig.</p>
         <p><strong>Wrong rule:</strong> Healer to Hospital (cost 1), then Hospital to
            Market (cost 4), then Market to School (cost 3). Total: 8 supplies.</p>
         <svg class="s4-wrong"></svg>
@@ -58,7 +56,7 @@ window.STAGES.push({
            get more expensive. So adding e is always a safe choice.</p>
 
         <h3>Check</h3>
-        <p>The tunnel from the Healer (0) to the Hospital (1) is ready (blue).
+        <p>The tunnel from the Healer (0) to the Hospital (1) is ready (thick line).
            The Hospital was added last. Which tunnel does Prim dig next?</p>
         <svg class="s4-check"></svg>
         <p class="s4-answers"></p>
