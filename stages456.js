@@ -19,9 +19,8 @@ window.STAGES.push({
       <div class="stage4">
         <h3>Back to our shelters</h3>
         <p>We still want to connect all shelters, using as few supplies as
-           possible in total, so the cure can reach everyone. Each shelter is
-           a vertex, each tunnel is an edge, and its supply cost is the
-           weight.</p>
+           possible in total, so the cure can reach everyone. Each shelter is a
+           vertex, each tunnel is an edge, and its supply cost is the weight.</p>
 
         <h3>Grow one tree</h3>
         <p>Prim’s algorithm grows one tree, a little at a time:</p>
@@ -125,13 +124,17 @@ window.STAGES.push({
   render(container, done) {
     container.innerHTML = `
       <div class="stage5">
-        <p>Now connect all 7 shelters. Run Prim on the tunnel map, starting at
-           the Healer (vertex 0). The numbers on the edges are supply costs.</p>
+        <p>Now connect all 7 shelters. Run Prim on the tunnel map. You start at
+           the Healer (vertex 0), or you can choose another start shelter
+           below. The numbers on the edges are supply costs.</p>
         <p>The <strong>key</strong> of an outside vertex is the weight of the
            cheapest edge that joins it to the tree. ∞ means there is no such
            edge yet. Prim always takes the vertex with the smallest key.</p>
         <p>A key is not the distance from the start. It is the weight of one
            edge.</p>
+        <p><label>Start shelter: <select class="s5-start"></select></label></p>
+        <p>A different start gives a different order, but the total cost stays
+           the same when the graph is connected.</p>
         <h3 class="s5-heading"></h3>
         <p class="s5-help"></p>
         <p><button type="button" class="s5-switch"></button></p>
@@ -159,10 +162,20 @@ window.STAGES.push({
 
     graph.labels = SHELTER_NAMES;
 
+    // One option for each shelter. The first one (0) is selected.
+    const startList = find(".s5-start");
+    SHELTER_NAMES.forEach((name, v) => {
+      const option = document.createElement("option");
+      option.value = v;
+      option.textContent = `${v} ${name}`;
+      startList.appendChild(option);
+    });
+
     let watching = true;
     let passed = false;
 
     function show() {
+      const start = Number(startList.value); // the value is text
       find(".s5-heading").textContent = watching ? "Part 1: watch" : "Part 2: you choose";
       find(".s5-help").textContent = watching
         ? "Press Next to see each step. When you understand the steps, try it yourself."
@@ -170,9 +183,9 @@ window.STAGES.push({
       find(".s5-switch").textContent = watching ? "Now I want to choose" : "Watch again";
 
       if (watching) {
-        showStepper(find(".s5-part"), graph, 0);
+        showStepper(find(".s5-part"), graph, start);
       } else {
-        showLearner(find(".s5-part"), graph, 0, () => {
+        showLearner(find(".s5-part"), graph, start, () => {
           find(".s5-result").textContent = "Well done! All shelters are connected, and the cure can reach everyone.";
           if (!passed) {
             passed = true; // call done() only once
@@ -181,6 +194,12 @@ window.STAGES.push({
         });
       }
     }
+
+    // A new start vertex restarts the current part.
+    startList.addEventListener("change", () => {
+      find(".s5-result").textContent = "";
+      show();
+    });
 
     find(".s5-switch").addEventListener("click", () => {
       watching = !watching;
