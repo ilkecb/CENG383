@@ -139,3 +139,29 @@ pre { font-size: 0.9rem; line-height: 1.45; }
   stroke: #ffffff;
   stroke-width: 6;
 }
+
+/* ===== EXPERIMENTAL: TV static. Delete from here to the end to remove it. ===== */
+/* The noise is made by a tiny inline SVG filter, so there is no image file.
+   z-index -1 keeps it behind the text sheet. */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.33;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* The static moves only if the user has not asked for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html::before { animation: static-jitter 0.6s steps(1) infinite; }
+}
+
+@keyframes static-jitter {
+  0%   { background-position: 0 0; }
+  20%  { background-position: 47px 91px; }
+  40%  { background-position: 113px 29px; }
+  60%  { background-position: 19px 137px; }
+  80%  { background-position: 83px 61px; }
+}
