@@ -77,6 +77,7 @@ with a <script> tag placed before prim.js.
   state is a step snapshot, or null for a plain graph.
   The current vertex is state.vertex.
 - graph.positions is optional: [{x, y}], one per vertex.
+- graph.labels is optional: one name per vertex.
 
 ## Test mode
 - cli.js exports runCli(args, prim). prim.js calls it:

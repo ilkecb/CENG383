@@ -3,6 +3,9 @@
 
 window.STAGES = window.STAGES || [];
 
+// Story names of the shelters, by vertex number (shown by draw.js).
+const SHELTER_NAMES = ["Healer", "Hospital", "Market", "School", "Depot", "Tower", "Garage"];
+
 // Stage 4: Prim's idea.
 window.STAGES.push({
   id: "stage4",
@@ -14,11 +17,17 @@ window.STAGES.push({
         .stage4 button { font-size: 1rem; padding: 0.4rem 1rem; margin: 0 0.4rem 0.4rem 0; }
       </style>
       <div class="stage4">
+        <h3>The story</h3>
+        <p>There is a zombie outbreak. A healer in shelter 0 has the cure.
+           Tunnels must connect all shelters, so the cure can reach everyone.
+           Each shelter is a vertex, and each possible tunnel is an edge. The
+           weight is the supply cost of digging that tunnel. We want to use as
+           few supplies as possible in total.</p>
+
         <h3>Grow one tree</h3>
-        <p>We want to connect all vertices with the smallest total weight.
-           Prim’s algorithm grows one tree, a little at a time:</p>
+        <p>Prim’s algorithm grows one tree, a little at a time:</p>
         <ol>
-          <li>Choose a start vertex. At first, the tree is only this vertex.</li>
+          <li>Choose a start vertex: the Healer’s shelter. At first, the tree is only this vertex.</li>
           <li>Look at every edge that leaves the tree. Such an edge joins a
               vertex inside the tree to a vertex outside it.</li>
           <li>Add the cheapest of these edges, and its new vertex, to the tree.</li>
@@ -27,15 +36,16 @@ window.STAGES.push({
 
         <h3>A wrong rule: “go to the nearest neighbor of the last vertex that is not in the tree yet”</h3>
         <p>This rule only looks at edges from the vertex you added last.
-           Start at vertex 0. The blue, thick edges are the chosen ones.</p>
-        <p><strong>Wrong rule:</strong> 0 to 1 (weight 1), then 1 to 2 (weight 4),
-           then 2 to 3 (weight 3). Total: 8.</p>
+           Start at vertex 0. The blue, thick edges are the tunnels we dig.</p>
+        <p><strong>Wrong rule:</strong> Healer to Hospital (cost 1), then Hospital to
+           Market (cost 4), then Market to School (cost 3). Total: 8 supplies.</p>
         <svg class="s4-wrong"></svg>
-        <p><strong>Prim:</strong> edge 0–1 (weight 1), then 0–2 (weight 2),
-           then 2–3 (weight 3). Total: 6.</p>
+        <p><strong>Prim:</strong> Healer–Hospital (cost 1), then Healer–Market
+           (cost 2), then Market–School (cost 3). Total: 6 supplies.</p>
         <svg class="s4-prim"></svg>
-        <p>The wrong rule fails at the second step. It is at vertex 1, so it
-           takes edge 1–2 (weight 4). It forgets that edge 0–2 (weight 2) also
+        <p>The wrong rule fails at the second step. It is at the Hospital (1), so
+           it takes edge 1–2 to the Market (cost 4). It forgets that edge 0–2
+           from the Healer (cost 2) also
            leaves the tree and is cheaper. Prim looks at the <strong>whole
            tree</strong>, not only at the last vertex.</p>
 
@@ -48,8 +58,8 @@ window.STAGES.push({
            get more expensive. So adding e is always a safe choice.</p>
 
         <h3>Check</h3>
-        <p>The tree has vertices 0 and 1 (blue). Vertex 1 was added last.
-           Which edge does Prim add next?</p>
+        <p>The tunnel from the Healer (0) to the Hospital (1) is ready (blue).
+           The Hospital was added last. Which tunnel does Prim dig next?</p>
         <svg class="s4-check"></svg>
         <p class="s4-answers"></p>
         <p class="s4-feedback" aria-live="polite"></p>
@@ -66,6 +76,7 @@ window.STAGES.push({
     };
     const tree = [0, 1, 2, 3];
     const [e01, e02, e12, e23] = example.edges;
+    example.labels = SHELTER_NAMES.slice(0, example.n);
     drawGraph(find(".s4-wrong"), example, { tree, treeEdges: [e01, e12, e23] });
     drawGraph(find(".s4-prim"), example, { tree, treeEdges: [e01, e02, e23] });
 
@@ -77,17 +88,18 @@ window.STAGES.push({
       positions: [{ x: 120, y: 90 }, { x: 430, y: 90 }, { x: 340, y: 240 },
                   { x: 120, y: 330 }, { x: 520, y: 330 }]
     };
+    question.labels = SHELTER_NAMES.slice(0, question.n);
     drawGraph(find(".s4-check"), question, { tree: [0, 1], treeEdges: [question.edges[0]] });
 
     const answers = [
-      { text: "Edge 1–2 (weight 5)",
-        feedback: "Not correct. This is the wrong rule: it only looks at the last vertex, 1. Look at the edges from vertex 0 too." },
-      { text: "Edge 2–3 (weight 1)",
-        feedback: "Not correct. It is cheap, but vertices 2 and 3 are both outside the tree. The edge must leave the tree." },
-      { text: "Edge 0–3 (weight 4)", correct: true,
-        feedback: "Correct! It is the cheapest edge that leaves the tree. It starts at vertex 0, not at the last vertex." },
-      { text: "Edge 1–4 (weight 8)",
-        feedback: "Not correct. This edge leaves the tree, but there is a cheaper one that does too." }
+      { text: "Hospital–Market, 1–2 (cost 5)",
+        feedback: "Not correct. This is the wrong rule: it only looks at the last vertex, the Hospital. Look at the tunnels from the Healer too." },
+      { text: "Market–School, 2–3 (cost 1)",
+        feedback: "Not correct. It is cheap, but the Market and the School are both outside the tree. The tunnel must leave the tree." },
+      { text: "Healer–School, 0–3 (cost 4)", correct: true,
+        feedback: "Correct! It is the cheapest tunnel that leaves the tree. It starts at the Healer, not at the last vertex." },
+      { text: "Hospital–Depot, 1–4 (cost 8)",
+        feedback: "Not correct. This tunnel leaves the tree, but there is a cheaper one that does too." }
     ];
 
     let passed = false;
@@ -114,7 +126,8 @@ window.STAGES.push({
   render(container, done) {
     container.innerHTML = `
       <div class="stage5">
-        <p>Now run Prim on a graph with 7 vertices, starting at vertex 0.</p>
+        <p>Now connect all 7 shelters. Run Prim on the tunnel map, starting at
+           the Healer (vertex 0). The numbers on the edges are supply costs.</p>
         <p>The <strong>key</strong> of an outside vertex is the weight of the
            cheapest edge that joins it to the tree. ∞ means there is no such
            edge yet. Prim always takes the vertex with the smallest key.</p>
@@ -145,6 +158,8 @@ window.STAGES.push({
     graph.positions = [{ x: 80, y: 200 }, { x: 200, y: 80 }, { x: 200, y: 320 },
       { x: 420, y: 80 }, { x: 300, y: 240 }, { x: 520, y: 220 }, { x: 430, y: 340 }];
 
+    graph.labels = SHELTER_NAMES;
+
     let watching = true;
     let passed = false;
 
@@ -152,14 +167,14 @@ window.STAGES.push({
       find(".s5-heading").textContent = watching ? "Part 1: watch" : "Part 2: you choose";
       find(".s5-help").textContent = watching
         ? "Press Next to see each step. When you understand the steps, try it yourself."
-        : "Choose every vertex yourself to finish this stage.";
+        : "Choose every shelter (vertex) yourself to finish this stage.";
       find(".s5-switch").textContent = watching ? "Now I want to choose" : "Watch again";
 
       if (watching) {
         showStepper(find(".s5-part"), graph, 0);
       } else {
         showLearner(find(".s5-part"), graph, 0, () => {
-          find(".s5-result").textContent = "Well done! You ran Prim’s algorithm yourself.";
+          find(".s5-result").textContent = "Well done! All shelters are connected, and the cure can reach everyone.";
           if (!passed) {
             passed = true; // call done() only once
             done();
@@ -189,7 +204,7 @@ window.STAGES.push({
       </style>
       <div class="stage6">
         <h3>The priority queue</h3>
-        <p>The program must find the smallest key again and again. For this it
+        <p>The rescue team now asks a computer to plan the tunnels. The program must find the smallest key again and again. For this it
            uses a <strong>priority queue</strong>. It holds pairs
            (key, vertex) and always gives back the pair with the smallest key.
            If two keys are equal, the smaller vertex number comes first.</p>
@@ -212,8 +227,8 @@ window.STAGES.push({
         <div class="s6-stepper"></div>
 
         <h3>Check</h3>
-        <p>Vertex 4 first got key 7 (edge 2–4). Later it got key 2
-           (edge 3–4) and joined the tree. Now the old pair (7, 4) comes out of
+        <p>The Depot (vertex 4) first got key 7 (tunnel 2–4 from the Market).
+           Later it got key 2 (tunnel 3–4 from the School) and joined the tree. Now the old pair (7, 4) comes out of
            the queue. What does the program do?</p>
         <div class="s6-answers"></div>
         <p class="s6-feedback" aria-live="polite"></p>
@@ -236,6 +251,8 @@ window.STAGES.push({
       1 4 11`);
     graph.positions = [{ x: 80, y: 200 }, { x: 200, y: 80 }, { x: 200, y: 320 },
       { x: 420, y: 80 }, { x: 300, y: 240 }, { x: 520, y: 220 }, { x: 430, y: 340 }];
+
+    graph.labels = SHELTER_NAMES;
 
     // Tell the learner where the first stale entry is.
     const firstStale = prim(graph, 0, true).steps.findIndex(s => s.type === "stale") + 1;
