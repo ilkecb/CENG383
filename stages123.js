@@ -14,7 +14,7 @@ function addElement123(parent, tag, text) {
 function showStage1(box, onPass) {
   box.textContent = "";
 
-  addElement123(box, "p", "A zombie outbreak has started. People hide in shelters, and tunnels join some of the shelters.");
+  addElement123(box, "p", "A zombie outbreak has started. A healer in shelter 0 has the cure. People hide in shelters, and tunnels join some of the shelters.");
   addElement123(box, "p", "A graph keeps only that: a set of points, and lines that join some pairs of points. " +
     "A point is called a vertex (plural: vertices). A line is called an edge. Here, shelters are vertices and tunnels are edges.");
   addElement123(box, "p", "Two vertices joined by an edge are neighbours. A tunnel works in both directions, so if A is a neighbour of B, then B is a neighbour of A.");
@@ -230,7 +230,7 @@ function showStage3(box, onPass) {
   box.textContent = "";
 
   addElement123(box, "p", "The survivors have few supplies, so they want the cheapest tunnel network. A graph usually has many spanning trees, and their total weights differ. " +
-    "The minimum spanning tree (MST) is a spanning tree with the smallest total weight. " +
+    "A minimum spanning tree (MST) is a spanning tree with the smallest total weight. " +
     "Finding one is called the MST problem.");
   addElement123(box, "p", "Why not list every spanning tree and pick the cheapest? With 10 vertices, " +
     "where every pair can be joined, there are already 100,000,000 different spanning trees.");
