@@ -3,6 +3,12 @@
 //   state: a step snapshot (tree, treeEdges, candidates, key), or null
 //   onVertexClick(v): optional; if given, vertices work with mouse and keyboard
 
+// Icons for the named shelters; any other vertex gets a house.
+const VERTEX_ICONS = {
+  Healer: "🌿", Hospital: "🏥", Market: "🛒", School: "🏫",
+  Depot: "📦", Tower: "📡", Garage: "🔧"
+};
+
 function drawGraph(svg, graph, state, onVertexClick) {
   const doc = svg.ownerDocument;
 
@@ -29,18 +35,21 @@ function drawGraph(svg, graph, state, onVertexClick) {
   add(svg, "style", {}, `
     .graph .back { fill: #fff; }
     .graph line { stroke: #777; stroke-width: 2; }
-    .graph line.tree { stroke: #0072B2; stroke-width: 7; }
+    .graph line.tree { stroke: #0072B2; stroke-width: 8; }
     .graph line.candidate { stroke: #D55E00; stroke-width: 4; stroke-dasharray: 10 6; }
     .graph text { font: 16px sans-serif; fill: #111; text-anchor: middle;
       dominant-baseline: central; paint-order: stroke; stroke: #fff; stroke-width: 5px; }
     .graph .vertex circle { fill: #fff; stroke: #111; stroke-width: 2; }
     .graph .vertex text { stroke: none; font-weight: bold; }
-    .graph .vertex.in-tree circle { fill: #0072B2; }
+    .graph .vertex.in-tree circle { fill: #0072B2; stroke-width: 6; }
     .graph .vertex.in-tree text { fill: #fff; }
     .graph .vertex text.name { fill: #111; }
+    .graph .vertex text.icon { font-size: 18px; }
+    .graph .walker { font-size: 30px; stroke: none; pointer-events: none; }
     .graph .vertex[role="button"] { cursor: pointer; }
     .graph .vertex:focus { outline: none; }
-    .graph .vertex:focus-visible circle { stroke: #000; stroke-width: 6; stroke-dasharray: 4 3; }
+    .graph .vertex circle.ring { fill: none; stroke: none; }
+    .graph .vertex:focus-visible circle.ring { stroke: #000; stroke-width: 3; stroke-dasharray: 4 3; }
   `);
   add(svg, "rect", { class: "back", width: 600, height: 400 });
 
@@ -93,19 +102,23 @@ function drawGraph(svg, graph, state, onVertexClick) {
       "data-vertex": v,
       "aria-label": description
     });
-    add(group, "circle", { cx: p.x, cy: p.y, r: 20 });
-    add(group, "text", { x: p.x, y: p.y }, v);
+    add(group, "circle", { cx: p.x, cy: p.y, r: 24 });
+    add(group, "circle", { class: "ring", cx: p.x, cy: p.y, r: 30 }); // keyboard focus
+    // Icon in the upper half, number in the lower half.
+    add(group, "text", { class: "icon", x: p.x, y: p.y - 8, "aria-hidden": "true" },
+      VERTEX_ICONS[name] || "🏠");
+    add(group, "text", { x: p.x, y: p.y + 11 }, v);
 
     if (name) add(group, "text", { class: "name", x: p.x, y: p.y - 32 }, name);
 
     if (keyText && name) {
-      add(group, "text", { x: p.x, y: p.y + 34 }, keyText);
+      add(group, "text", { x: p.x, y: p.y + 40 }, keyText);
     } else if (keyText) {
       // Put the key on the side that faces away from the centre.
       const dx = p.x - 300;
       const dy = p.y - 200;
       const length = Math.hypot(dx, dy) || 1;
-      add(group, "text", { x: p.x + (52 * dx) / length, y: p.y + (34 * dy) / length }, keyText);
+      add(group, "text", { x: p.x + (56 * dx) / length, y: p.y + (40 * dy) / length }, keyText);
     }
 
     if (onVertexClick) {
@@ -120,5 +133,31 @@ function drawGraph(svg, graph, state, onVertexClick) {
       });
       if (focused === String(v)) group.focus();
     }
+  }
+
+  walkHealer();
+
+  // If exactly one tree edge is new since the last drawing, the healer walks
+  // along it. prim() and learner mode store the tree end in u, the new end in v.
+  function walkHealer() {
+    // state.tree is missing when the learner just picks edges (stages 2 and 3).
+    if (!state || !state.tree) return;
+
+    const before = svg.drawnTreeEdges; // remembered on this <svg>
+    svg.drawnTreeEdges = treeEdges;
+    if (!before) return; // first drawing: nothing is "new"
+
+    const added = state.treeEdges.filter(e => !before.has(edgeName(e)));
+    if (added.length !== 1) return;
+    if (doc.defaultView.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const from = points[added[0].u];
+    const to = points[added[0].v];
+    const healer = add(svg, "text", { class: "walker", "aria-hidden": "true" }, "🧑‍⚕️");
+    const walk = healer.animate(
+      [{ transform: `translate(${from.x}px, ${from.y}px)` },
+       { transform: `translate(${to.x}px, ${to.y}px)` }],
+      { duration: 1000, easing: "ease-in-out", fill: "both" });
+    walk.onfinish = () => healer.remove();
   }
 }
