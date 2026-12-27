@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zombie outbreak: graph editor</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    label { margin-right: 1rem; }
+    select, input { font: inherit; }
+    input[type="number"] { width: 5em; }
+  </style>
+</head>
+<body>
+  <h1>Zombie outbreak: graph editor</h1>
+  <p>Build your own map, then run Prim’s algorithm on it. Your lesson stays open
+     in the other tab.</p>
+  <main id="editor"></main>
+
+  <!-- The order matters: each file uses the ones above it. -->
+  <script src="input.js"></script>
+  <script src="prim.js"></script>
+  <script src="draw.js"></script>
+  <script src="stepper.js"></script>
+  <script src="learner.js"></script>
+  <script>
+    showGraphEditor(document.getElementById("editor"));
+  </script>
+</body>
+</html>
